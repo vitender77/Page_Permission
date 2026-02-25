@@ -1,0 +1,19 @@
+SELECT 
+		sct.UserTypeMenuID,
+		csv.UserTypeID, 
+		mt.MenuID,
+		csv.UserTypeName, 
+		mt.MenuName,
+		ISNULL(sct.IsAll,0) IsAll,   
+		ISNULL(sct.IsDelete,0) IsDelete,
+		ISNULL(sct.IsAdd,0) IsAdd,
+		ISNULL(sct.IsEdit,0) IsEdit,
+		ISNULL(sct.IsView,0) IsView,
+		ISNULL(sct.IsDownload,0) IsDownload
+		,mt.ParentID
+	FROM dbo.ERP_UserTypeMenu_View csv
+	INNER JOIN dbo.ERP_MenuTable mt WITH(NOLOCK) ON mt.MenuID=csv.MenuID AND mt.ParentID=csv.ParentID
+	LEFT JOIN dbo.ERP_UserTypeMenuTable sct WITH(NOLOCK) ON sct.UserTypeID=csv.UserTypeID AND sct.MenuID=mt.MenuID AND sct.SchoolID=@SchoolID AND csv.ParentID=sct.ParentID
+ 	WHERE  
+		  (ISNULL(@UserTypeID,0)=0 OR csv.UserTypeID=@UserTypeID)  
+	  AND mt.ParentID in (SELECT CONVERT(INT,DATA) FROM dbo.Split_max(@MenuList,',') WHERE ISNULL(DATA,'')<>'') 
