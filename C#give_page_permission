@@ -1,0 +1,24 @@
+public bool GetPageProperties(int menuid, int actiontype)
+        { 
+            DataTable dt = (DataTable)SessionHandler.UserMenu;
+            DataRow[] dr = dt.Select("menuid=" + menuid.ToString());
+            if (dr.Count() > 0)
+            { 
+                ViewBag.ParentPageID = dr[0]["ParentID"].ToString();
+                DataRow[] dr2=((DataTable)SessionHandler.UserMenu).Select("menuid=" + dr[0]["ParentID"].ToString());
+                ViewBag.ParentPageName = dr2.Count() == 0 ? "" : (SessionHandler.UserTypeID == "3" ? dr2[0]["StudentMenuName"].ToString() : dr2[0]["MenuName"].ToString());                
+                ViewBag.MainPageName = dr.Count() == 0 ? "" : (SessionHandler.UserTypeID == "3" ? dr[0]["StudentMenuName"].ToString() : dr[0]["MenuName"].ToString());
+ 
+                if (Convert.ToBoolean(dr[0]["isAll"]) == true)
+                    return true;
+                else
+                {
+                    if (actiontype == 1) return Convert.ToBoolean(dr[0]["isAdd"]);
+                    else if (actiontype == 2) return Convert.ToBoolean(dr[0]["isDelete"]);
+                    else if (actiontype == 3) return Convert.ToBoolean(dr[0]["isView"]);
+                    else if (actiontype == 4) return Convert.ToBoolean(dr[0]["isEdit"]);
+                    else if (actiontype == 5) return Convert.ToBoolean(dr[0]["isDownload"]);
+                }
+            }
+            return false;
+        }
